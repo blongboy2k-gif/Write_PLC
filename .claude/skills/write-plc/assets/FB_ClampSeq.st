@@ -2,10 +2,15 @@
    and an operator-commanded return to home.
    StepNo: 0 idle, 10 extend, 20 dwell, 30 retract, 40 homing, 900 fault.
    Codes : 0 none, 1 StopOk lost, 2 move timeout, 3 both end sensors on,
-           4 HomeOk lost while homing, 5 invalid step. FaultStep holds the step that failed.
+           4 HomeOk lost while homing, 5 invalid step, 6 AtExt lost during dwell.
+           FaultStep holds the step that failed.
    Outputs are decoded from StepNo in one place, so the two solenoids can never be on together.
    Loss of StopOk or a fault removes both outputs. What the cylinder then does depends on the
    valve type: see references/clampseq.md and check it in the risk assessment.
+   Power : starts at step 0 with both outputs off. Buttons held at power-up are ignored.
+           FirstScan must be TRUE for exactly the first scan in RUN, and the block must be called
+           in that scan. It is required where StepNo and InitDone can survive a power cycle
+           (FX3U: wire M8002). InitDone alone only works if memory is cleared at start-up.
    Reset : 900 to 0, no motion. Refused while StopOk is off or both end sensors are on.
    Home  : from 0 only, on a new HomeCmd edge with StopOk and HomeOk. It opens the clamp.
            HomeOk is the machine's permission to retract (area clear, part supported). It defaults
@@ -22,6 +27,7 @@ VAR_INPUT
     MoveTime  : TIME := T#5s;
     HomeCmd   : BOOL;
     HomeOk    : BOOL := FALSE;
+    FirstScan : BOOL;
 END_VAR
 VAR_OUTPUT
     ExtendOut  : BOOL;
@@ -42,6 +48,15 @@ VAR
     DwellTmr  : TON;
 END_VAR
 
+(* Drop retained state before anything reads it. Step 0 also resets both timers below, and
+   InitDone = FALSE blocks an edge seen in this scan. *)
+IF FirstScan THEN
+    StepNo := 0;
+    FaultStep := 0;
+    FaultCode := 0;
+    InitDone := FALSE;
+END_IF;
+
 StartEdge(CLK := StartCmd);
 ResetEdge(CLK := ResetCmd);
 HomeEdge(CLK := HomeCmd);
@@ -58,6 +73,8 @@ IF StepNo <> 0 AND StepNo <> 900 THEN
         FaultCode := 3;
     ELSIF StepNo = 40 AND NOT HomeOk THEN
         FaultCode := 4;
+    ELSIF StepNo = 20 AND NOT AtExt THEN
+        FaultCode := 6;
     ELSIF MoveTmr.Q THEN
         FaultCode := 2;
     END_IF;

@@ -91,6 +91,11 @@ def fail_home_ok(r):
     return 4, lambda: r.inp.update(HomeOk=True)
 
 
+def fail_lost_ext(r):
+    r.force = {"AtExt": False}
+    return 6, lambda: setattr(r, "force", {})
+
+
 def fail_bad_step(r):
     r.fb.v["StepNo"] = 55
     return 5, lambda: None
@@ -131,8 +136,8 @@ class Recovery(unittest.TestCase):
         for valve in VALVES:
             for step in (10, 20, 30, 40):
                 causes = [fail_stop, fail_sensors, fail_bad_step]
-                if step != 20:
-                    causes.append(fail_timeout)      # bước 20 chỉ chờ thời gian giữ
+                # bước 20 chỉ chờ thời gian giữ nên không có timeout
+                causes.append(fail_lost_ext if step == 20 else fail_timeout)
                 if step == 40:
                     causes.append(fail_home_ok)
                 for fail in causes:
@@ -147,6 +152,45 @@ class Recovery(unittest.TestCase):
         r.pulse("HomeCmd")
         r.until(lambda: r.StepNo == 0)
         self.assertEqual(r.pos, 0)
+
+
+class PowerCycle(unittest.TestCase):
+    """Có điện lại mà mọi biến, kể cả InitDone và timer, còn nguyên như trên FX3U."""
+
+    def restart(self, step, buttons=False):
+        r = Rig("5/3 giữa đóng")
+        if step == 0:
+            r.scan(3)
+        elif step == 900:
+            r.go_to(10)
+            r.inp["StopOk"] = False
+            r.scan(2)
+            r.inp["StopOk"] = True
+        else:
+            r.go_to(step)
+        r.now += 60000                           # mất điện 1 phút
+        r.spool, pos = 0, r.pos
+        r.inp.update(FirstScan=True, StartCmd=buttons, HomeCmd=buttons, ResetCmd=buttons)
+        r.scan()
+        r.inp["FirstScan"] = False
+        self.assertFalse(r.ExtendOut or r.RetractOut)
+        r.scan(1000)
+        self.assertEqual((r.StepNo, r.FaultCode, r.FaultStep, r.pos), (0, 0, 0, pos))
+        return r
+
+    def test_retained_state_every_step(self):
+        for step in (0, 10, 20, 30, 40, 900):
+            for buttons in (False, True):
+                with self.subTest(step=step, buttons=buttons):
+                    r = self.restart(step, buttons)
+                    r.inp.update(StartCmd=False, HomeCmd=False, ResetCmd=False)
+                    r.scan(2)
+                    if r.pos > 0:
+                        r.pulse("HomeCmd")
+                        r.until(lambda: r.StepNo == 0)
+                    r.pulse("StartCmd")
+                    r.until(lambda: r.done == 1)
+                    self.assertEqual(r.pos, 0)
 
 
 class HomeInterlocks(unittest.TestCase):
