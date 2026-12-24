@@ -29,6 +29,7 @@ Mô tả từng bước và điều kiện chuyển bước.
 | Dừng do lỗi | | | | |
 | Mạch an toàn tác động | | | | |
 | Reset | | | | |
+| Về gốc theo lệnh | | | | |
 | Có điện lại | | | | |
 | Đổi Auto/Manual | | | | |
 

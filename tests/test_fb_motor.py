@@ -153,12 +153,29 @@ class FbMotor(unittest.TestCase):
         m.restart()
         self.assertFault(m.scan(), 1)
 
+    def power_cycle(self, m, **first_scan):
+        """Mất điện một phút, mọi biến giữ nguyên (RETAIN, hoặc nhãn tự gán trên FX3U)."""
+        m.now += 60_000
+        return m.scan(RunFb=False, **first_scan)
+
+    def test_retained_first_scan(self):
+        """Khởi động lại, bộ nhớ còn giữ, có nối FirstScan: đứng yên, xóa lỗi cũ, chờ lệnh mới"""
+        faulted = self.running().scan(OverloadOk=False).scan(OverloadOk=True)
+        for m in (self.running(), faulted):
+            for held in (False, True):
+                with self.subTest(fault=m.Fault, start_held=held):
+                    self.assertStopped(self.power_cycle(m, FirstScan=True, StartCmd=held))
+                    self.assertStopped(m.run(5000, FirstScan=False))
+                    self.assertTrue(m.scan(StartCmd=False).scan(StartCmd=True).RunOut)
+
+    def test_first_scan_overload(self):
+        """Khởi động lại với FirstScan khi còn quá tải: báo lỗi 1 ngay"""
+        self.assertFault(self.power_cycle(self.running(), FirstScan=True, OverloadOk=False), 1)
+
     # --- ghi nhận: hành vi hiện tại, người dùng khối cần biết
-    def test_note_retained_instance(self):
-        """[GHI NHẬN] Instance đặt RETAIN: có điện lại thì RunOut vẫn bật, tự chạy lại"""
-        m = self.running()
-        m.now += 60_000  # mất điện một phút, bộ nhớ giữ nguyên
-        self.assertTrue(m.scan(RunFb=False, StartCmd=False).RunOut)
+    def test_note_retained_without_first_scan(self):
+        """[GHI NHẬN] Bộ nhớ còn giữ mà KHÔNG nối FirstScan: có điện lại thì tự chạy lại"""
+        self.assertTrue(self.power_cycle(self.running()).RunOut)
 
     def test_note_start_with_stuck_feedback(self):
         """[GHI NHẬN] Phản hồi dính nhưng bấm chạy trước FbTime: vẫn chạy, không báo lỗi 3"""

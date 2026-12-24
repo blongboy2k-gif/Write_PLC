@@ -14,7 +14,8 @@ import st_scan  # noqa: E402
 
 GROUPS = {"test_st_scan": "Trình mô phỏng", "test_fb_motor": "FB_Motor (động cơ)",
           "test_fb_analog_in": "FB_AnalogIn (analog)",
-          "test_fb_clamp_seq": "FB_ClampSeq (tuần tự xi lanh)"}
+          "test_fb_clamp_seq": "FB_ClampSeq (tuần tự xi lanh)",
+          "test_clampseq": "FB_ClampSeq cùng xi lanh và ba loại van"}
 
 
 class Report(unittest.TestResult):

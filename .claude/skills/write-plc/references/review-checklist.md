@@ -16,6 +16,7 @@ Dùng khi tự kiểm tra code vừa viết hoặc khi người dùng nhờ rà 
 
 ## Tuần tự
 - [ ] Mỗi bước chờ có timeout và đường thoát?
+- [ ] Lỗi ở từng bước, kể cả lưng chừng hành trình: sau reset có đường về gốc theo lệnh người vận hành?
 - [ ] Có bước không tới được hoặc không ra được?
 - [ ] Số bước không hợp lệ được xử lý?
 - [ ] Hai cảm biến đối nghịch cùng bật được coi là lỗi?
