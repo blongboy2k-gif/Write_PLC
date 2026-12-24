@@ -44,7 +44,7 @@ FX3U dự án có nhãn (label): trình biên dịch mặc định tự dùng `M
 
 - Đưa `M8002` vào FB và dùng nó để ép output tắt ngay vòng quét đầu. `FB_Motor` có sẵn ngõ vào `FirstScan`: gọi với `FirstScan := M8002`. Quên nối thì động cơ có thể tự chạy lại.
 - Gọi FB ở mọi vòng quét, kể cả vòng đầu. Không đặt trong `IF`, `CJ` hay chương trình con gọi có điều kiện.
-- `FB_ClampSeq` chưa có ngõ vào này: `StepNo` có thể còn giữ bước cũ. Trước khi dùng trên FX3U, thêm vào đầu thân FB lệnh ghi `StepNo := 0` khi `M8002` ON.
+- `FB_ClampSeq` cũng vậy, vì `StepNo` có thể còn giữ bước cũ: gọi với `FirstScan := M8002`. Bản khối nào chưa có ngõ vào `FirstScan` thì chưa dùng được trên FX3U.
 - Thử trên máy hoặc bàn thử: đang chạy thì ngắt điện PLC, cấp lại. Output phải tắt cho tới khi nhấn chạy lại. Lặp lại với STOP rồi RUN.
 
 ## Ladder và danh sách lệnh
