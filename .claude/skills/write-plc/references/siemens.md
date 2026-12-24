@@ -33,22 +33,32 @@ VERSION : 0.1
    VAR_OUTPUT
       RunOut : Bool;
    END_VAR
+   VAR
+      StartReleased : Bool;   // nút chạy đã nhả ở vòng quét trước, không đặt Retain
+   END_VAR
 BEGIN
-   #RunOut := (#StartCmd OR #RunOut) AND #StopOk AND #OverloadOk;
+   #RunOut := ((#StartCmd AND #StartReleased) OR #RunOut) AND #StopOk AND #OverloadOk;
+   #StartReleased := NOT #StartCmd;   // phải đứng sau dòng RunOut
 END_FUNCTION_BLOCK
 ```
 
-Trong file nguồn, khối được gọi phải đứng trước khối gọi nó. Mẫu trên là mạch tự giữ tối giản: giữ nút chạy lúc có điện thì máy sẽ chạy. Dùng logic của `FB_Motor` khi cần chặn điều này.
+Trong file nguồn, khối được gọi phải đứng trước khối gọi nó. Cần phản hồi chạy và chốt lỗi thì dùng logic của `FB_Motor`.
+
+**Cảnh báo:** không bỏ `StartReleased`, ở cả SCL và Ladder. Thiếu nó, máy tự chạy lại nếu nút chạy vẫn được giữ khi nhả nút dừng, khi quá tải hồi phục hoặc khi có điện. Không đặt `RunOut`, `StartReleased` hay tag tương ứng vào vùng Retain.
 
 ## Ladder
-Trình bày theo network. Nút dừng NC dùng tiếp điểm thường mở:
+Trình bày theo network. Nút dừng NC dùng tiếp điểm thường mở. `"StartReleased"` là bit M không giữ khi mất điện, network 2 phải đứng sau network 1:
 
 ```
 Network 1: Động cơ băng tải
-   "Start"      "StopOk"    "OverloadOk"      "Motor"
-----| |----+-------| |----------| |-------------( )---
-   "Motor" |
-----| |----+
+   "Start"   "StartReleased"      "StopOk"    "OverloadOk"      "Motor"
+----| |------------| |-------+-------| |----------| |-------------( )---
+   "Motor"                   |
+----| |----------------------+
+
+Network 2: Nhớ nút chạy đã nhả
+   "Start"                                              "StartReleased"
+----|/|-----------------------------------------------------------( )---
 ```
 
 ## Analog

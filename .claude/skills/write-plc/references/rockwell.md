@@ -20,11 +20,13 @@ Micro800 dùng Connected Components Workbench, tập lệnh và cú pháp khác:
 
 `S:FS` là bit vòng quét đầu.
 
-Khởi động/dừng, `Stop_OK` và `OL_OK` đấu NC, viết dạng neutral text:
+Khởi động/dừng, `Stop_OK` và `OL_OK` đấu NC (TRUE = bình thường), `Start_ONS` là BOOL chỉ dùng cho lệnh `ONS` này, viết dạng neutral text:
 
 ```
-[XIC(Start_PB) ,XIC(Motor_Run) ]XIC(Stop_OK)XIC(OL_OK)OTE(Motor_Run);
+[XIC(Start_PB)ONS(Start_ONS) ,XIC(Motor_Run) ]XIC(Stop_OK)XIC(OL_OK)OTE(Motor_Run);
 ```
+
+**Cảnh báo:** không bỏ `ONS`. Thiếu nó, máy tự chạy lại nếu nút chạy vẫn được giữ khi nhả nút dừng, khi quá tải hồi phục hoặc khi vào RUN. Đặt `ONS` trong nhánh nút chạy, **trước** `Stop_OK` và `OL_OK`: đặt sau thì nhả nút dừng lại tạo ra xung mới. Prescan đặt sẵn bit nhớ của `ONS` nên giữ nút lúc vào RUN không tạo xung.
 
 ## ST
 - Gán `:=`. Tag trong ST giữ giá trị cuối; không tự tắt như `OTE`. Phải gán đủ cả hai nhánh.
