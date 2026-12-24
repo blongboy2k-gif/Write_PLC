@@ -1,7 +1,7 @@
 """FB_ClampSeq: tuần tự xi lanh duỗi, giữ, thu, có timeout."""
 import unittest
 
-from st_sim import Sim
+from st_scan import Sim
 
 IDLE, EXTEND, DWELL, RETRACT, FAULT = 0, 10, 20, 30, 900
 OUTPUTS = {IDLE: (False, False, False, False), EXTEND: (True, False, True, False),

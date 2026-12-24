@@ -1,7 +1,7 @@
 """FB_Motor: động cơ có phản hồi, quá tải và chốt lỗi."""
 import unittest
 
-from st_sim import Sim
+from st_scan import Sim
 
 HEALTHY = dict(StopOk=True, Permissive=True, OverloadOk=True)
 

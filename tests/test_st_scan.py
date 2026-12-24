@@ -1,7 +1,7 @@
 """Trình mô phỏng: kiểm tra chính công cụ, để kết quả của ba khối đáng tin."""
 import unittest
 
-from st_sim import Program, Sim, StError
+from st_scan import Program, Sim, StError
 
 
 def program(declarations, body):

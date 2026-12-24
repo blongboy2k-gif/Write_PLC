@@ -10,9 +10,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True  # không để lại __pycache__ trong repo
-import st_sim  # noqa: E402
+import st_scan  # noqa: E402
 
-GROUPS = {"test_st_sim": "Trình mô phỏng", "test_fb_motor": "FB_Motor (động cơ)",
+GROUPS = {"test_st_scan": "Trình mô phỏng", "test_fb_motor": "FB_Motor (động cơ)",
           "test_fb_analog_in": "FB_AnalogIn (analog)",
           "test_fb_clamp_seq": "FB_ClampSeq (tuần tự xi lanh)"}
 
@@ -54,7 +54,7 @@ def main():
     for test, trace in report.failures + report.errors:
         print(f"\n--- HỎNG: {test}\n{trace}")
     print("\nPhần chương trình ST đã được chạy qua:")
-    for name, program in sorted(st_sim.PROGRAMS.items()):
+    for name, program in sorted(st_scan.PROGRAMS.items()):
         total, missed = len(program.statements), program.statements - program.covered
         print(f"  {name}: {total - len(missed)}/{total} câu lệnh"
               + (f", chưa chạy ở dòng {sorted({line for line, _ in missed})}" if missed else ""))

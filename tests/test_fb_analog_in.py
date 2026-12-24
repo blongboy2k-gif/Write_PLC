@@ -1,7 +1,7 @@
 """FB_AnalogIn: đổi số đếm sang đơn vị kỹ thuật, phát hiện tín hiệu hỏng."""
 import unittest
 
-from st_sim import Sim
+from st_scan import Sim
 
 # 4-20 mA kiểu 0..27648, thang 0..10 bar. Số chỉ để kiểm thử, không phải của mô đun cụ thể.
 CONFIG = dict(RawMin=0, RawMax=27648, FaultLow=-2000, FaultHigh=29000,

@@ -48,7 +48,7 @@ Các bài có nhãn `[GHI NHẬN]` ghi lại hành vi hiện tại mà người 
 ## Mức kiểm tra
 Ba khối ST đã được mô phỏng từng vòng quét bằng bộ kiểm thử trên. **Chưa biên dịch trong phần mềm của hãng nào và chưa chạy trên PLC thật.** Mô phỏng không thay cho hai bước đó:
 
-- Trình mô phỏng (`tests/st_sim.py`) tự viết, chỉ hiểu phần ST mà ba khối đang dùng. Nó không cho biết code có biên dịch được trong TIA Portal, GX Works, TwinCAT hay phần mềm khác không.
+- Trình mô phỏng (`tests/st_scan.py`) tự viết, chỉ hiểu phần ST mà ba khối đang dùng. Nó không cho biết code có biên dịch được trong TIA Portal, GX Works, TwinCAT hay phần mềm khác không.
 - `TON` và `R_TRIG` theo IEC 61131-3. Chi tiết của từng hãng có thể khác.
 - Vòng quét giả lập đều 10 ms. Chưa kiểm tra vòng quét dao động, thời gian lọc input, nhiễu, van, xi lanh hay công tắc tơ thật.
 - Khởi động lại nguội được mô phỏng bằng cách đưa mọi biến về giá trị đầu. Vùng nhớ lưu trữ trên PLC thật tùy cấu hình.
