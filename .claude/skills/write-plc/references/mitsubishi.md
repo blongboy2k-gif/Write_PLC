@@ -34,22 +34,33 @@ FX3U: một phần `M` (từ M500) và `D` (từ D200) giữ giá trị khi mấ
 FX3U dự án có nhãn (label): trình biên dịch mặc định tự dùng `M3840-M7679` và `D512-D999`. Đừng gán tay vào đây.
 
 ## Ladder và danh sách lệnh
-Khởi động/dừng, nút dừng NC tại `X1` (TRUE = chưa bấm), quá tải NC tại `X2`:
+Khởi động/dừng, nút dừng NC tại `X1` (TRUE = chưa bấm), quá tải NC tại `X2`. `M0` = nút chạy đã nhả ở vòng quét trước, chọn bit không giữ khi mất điện:
 
 ```
- X0        X1       X2
--| |--+----| |------| |-----( Y0 )
- Y0   |
--| |--+
+ X0    M0        X1    X2    SM402
+-| |---| |--+----| |---| |----|/|----( Y0 )
+ Y0         |
+-| |--------+
+
+ X0
+-|/|---------------------------------( M0 )
 ```
 
 ```
 LD   X0
+AND  M0
 OR   Y0
 AND  X1
 AND  X2
+ANI  SM402
 OUT  Y0
+LDI  X0
+OUT  M0
 ```
+
+FX3 dùng `M8002` thay `SM402`. Nhánh `M0` phải đứng **sau** nhánh `Y0`.
+
+**Cảnh báo:** không rút gọn thành `LD X0`, `OR Y0`, `AND X1`... Mạch đó tự chạy lại nếu nút chạy vẫn được giữ khi nhả nút dừng, khi quá tải hồi phục hoặc khi vào RUN. Mẫu trên bắt buộc nhả nút chạy rồi nhấn lại; `SM402` ngắt tự giữ ở vòng quét đầu.
 
 Lệnh hay dùng: `PLS`/`PLF` xung cạnh, `LDP`/`LDF` tiếp điểm cạnh, `SET`/`RST`, `MOV`, `DMOV` 32-bit, hậu tố `P` chạy một lần theo cạnh (`MOVP`). `INC D0` không có `P` sẽ tăng mỗi vòng quét.
 
