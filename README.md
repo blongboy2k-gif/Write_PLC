@@ -21,6 +21,11 @@ Mở lại Claude Code sau khi chép.
 - `.claude/skills/write-plc/SKILL.md`: quy trình và quy tắc chung.
 - `references/`: ghi chú theo hãng, danh sách rà soát, nguồn tham khảo.
 - `assets/`: ba khối ST mẫu và mẫu đặc tả điều khiển.
+- `tests/`: mô phỏng `FB_ClampSeq` với ba loại van, chỉ cần Python 3:
+
+```
+python3 -m unittest discover -s tests -v
+```
 
 ## Mức kiểm tra
 Ba khối ST đã qua kiểm tra cú pháp và mô phỏng từng vòng quét bằng công cụ trên máy tính. Chưa biên dịch trong phần mềm của hãng nào và chưa chạy trên PLC thật.

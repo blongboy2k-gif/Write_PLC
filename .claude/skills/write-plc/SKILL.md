@@ -49,7 +49,7 @@ Bắt đầu từ khối mẫu nếu hợp:
 
 - [FB_Motor.st](assets/FB_Motor.st): động cơ có phản hồi, quá tải, chốt lỗi.
 - [FB_AnalogIn.st](assets/FB_AnalogIn.st): scale analog, phát hiện đứt dây.
-- [FB_ClampSeq.st](assets/FB_ClampSeq.st): khung tuần tự theo bước, có timeout.
+- [FB_ClampSeq.st](assets/FB_ClampSeq.st): khung tuần tự theo bước, có timeout, mã lỗi và lệnh về gốc. Đọc [clampseq.md](references/clampseq.md) trước khi dùng: hành vi khi lỗi phụ thuộc loại van.
 
 Các khối này là ST chuẩn IEC. Chuyển sang cú pháp của hãng theo file tham khảo, giữ nguyên thứ tự xử lý vì hành vi phụ thuộc vào nó.
 

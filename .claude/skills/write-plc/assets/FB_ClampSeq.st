@@ -1,9 +1,16 @@
-(* FB_ClampSeq - step sequence template: extend, dwell, retract, with a timeout per move.
-   StepNo: 0 idle, 10 extend, 20 dwell, 30 retract, 900 fault.
+(* FB_ClampSeq - step sequence template: extend, dwell, retract, with a timeout per move
+   and an operator-commanded return to home.
+   StepNo: 0 idle, 10 extend, 20 dwell, 30 retract, 40 homing, 900 fault.
+   Codes : 0 none, 1 StopOk lost, 2 move timeout, 3 both end sensors on,
+           4 HomeOk lost while homing, 5 invalid step. FaultStep holds the step that failed.
    Outputs are decoded from StepNo in one place, so the two solenoids can never be on together.
    Loss of StopOk or a fault removes both outputs. What the cylinder then does depends on the
-   valve type: check it in the risk assessment.
-   Reset : 900 to 0. A new StartCmd edge is needed; the cylinder must be home. *)
+   valve type: see references/clampseq.md and check it in the risk assessment.
+   Reset : 900 to 0, no motion. Refused while StopOk is off or both end sensors are on.
+   Home  : from 0 only, on a new HomeCmd edge with StopOk and HomeOk. It opens the clamp.
+           HomeOk is the machine's permission to retract (area clear, part supported). It defaults
+           to FALSE, so homing stays disabled until it is wired.
+   Start : a new StartCmd edge; the cylinder must be home. *)
 FUNCTION_BLOCK FB_ClampSeq
 VAR_INPUT
     StartCmd  : BOOL;
@@ -13,6 +20,8 @@ VAR_INPUT
     ResetCmd  : BOOL;
     DwellTime : TIME := T#1s;
     MoveTime  : TIME := T#5s;
+    HomeCmd   : BOOL;
+    HomeOk    : BOOL := FALSE;
 END_VAR
 VAR_OUTPUT
     ExtendOut  : BOOL;
@@ -21,23 +30,40 @@ VAR_OUTPUT
     Done       : BOOL;
     Fault      : BOOL;
     FaultStep  : INT;
-    StepNo       : INT;
+    StepNo     : INT;
+    FaultCode  : INT;
 END_VAR
 VAR
     InitDone  : BOOL;
     StartEdge : R_TRIG;
     ResetEdge : R_TRIG;
+    HomeEdge  : R_TRIG;
     MoveTmr   : TON;
     DwellTmr  : TON;
 END_VAR
 
 StartEdge(CLK := StartCmd);
 ResetEdge(CLK := ResetCmd);
-MoveTmr(IN := (StepNo = 10 AND NOT AtExt) OR (StepNo = 30 AND NOT AtRet), PT := MoveTime);
+HomeEdge(CLK := HomeCmd);
+MoveTmr(IN := (StepNo = 10 AND NOT AtExt) OR ((StepNo = 30 OR StepNo = 40) AND NOT AtRet),
+        PT := MoveTime);
 DwellTmr(IN := StepNo = 20, PT := DwellTime);
 Done := FALSE;                      (* one-scan pulse *)
 
-IF StepNo <> 0 AND StepNo <> 900 AND (NOT StopOk OR MoveTmr.Q OR (AtExt AND AtRet)) THEN
+(* First cause wins: the code is written only on the way into step 900. *)
+IF StepNo <> 0 AND StepNo <> 900 THEN
+    IF NOT StopOk THEN
+        FaultCode := 1;
+    ELSIF AtExt AND AtRet THEN
+        FaultCode := 3;
+    ELSIF StepNo = 40 AND NOT HomeOk THEN
+        FaultCode := 4;
+    ELSIF MoveTmr.Q THEN
+        FaultCode := 2;
+    END_IF;
+END_IF;
+
+IF StepNo <> 900 AND FaultCode <> 0 THEN
     FaultStep := StepNo;
     StepNo := 900;
 ELSE
@@ -45,6 +71,8 @@ ELSE
         0:
             IF StartEdge.Q AND InitDone AND StopOk AND AtRet AND NOT AtExt THEN
                 StepNo := 10;
+            ELSIF HomeEdge.Q AND InitDone AND StopOk AND HomeOk AND NOT AtRet THEN
+                StepNo := 40;
             END_IF;
         10:
             IF AtExt THEN StepNo := 20; END_IF;
@@ -55,20 +83,24 @@ ELSE
                 StepNo := 0;
                 Done := TRUE;
             END_IF;
+        40:                         (* no Done pulse: homing is not a finished cycle *)
+            IF AtRet THEN StepNo := 0; END_IF;
         900:
-            IF ResetEdge.Q AND StopOk THEN
+            IF ResetEdge.Q AND StopOk AND NOT (AtExt AND AtRet) THEN
                 StepNo := 0;
                 FaultStep := 0;
+                FaultCode := 0;
             END_IF;
     ELSE
+        FaultCode := 5;
         FaultStep := StepNo;
         StepNo := 900;
     END_CASE;
 END_IF;
 
 ExtendOut  := StepNo = 10 OR StepNo = 20;
-RetractOut := StepNo = 30;
-Busy       := StepNo = 10 OR StepNo = 20 OR StepNo = 30;
+RetractOut := StepNo = 30 OR StepNo = 40;
+Busy       := StepNo = 10 OR StepNo = 20 OR StepNo = 30 OR StepNo = 40;
 Fault      := StepNo = 900;
 InitDone   := TRUE;
 END_FUNCTION_BLOCK
