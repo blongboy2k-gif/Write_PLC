@@ -29,9 +29,23 @@ FX5U có thêm bit tương thích `SM8000`, `SM8002`, `SM8013`.
 - Timer có nhớ và bộ đếm phải `RST`.
 
 ## Vùng nhớ khi mất điện
-FX3U: một phần `M` (từ M500) và `D` (từ D200) giữ giá trị khi mất điện theo mặc định. iQ-F/iQ-R/Q/L: theo cấu hình latch trong tham số. Đừng đặt bit chạy máy vào vùng này.
+FX3U, mặc định:
 
-FX3U dự án có nhãn (label): trình biên dịch mặc định tự dùng `M3840-M7679` và `D512-D999`. Đừng gán tay vào đây.
+| Vùng | Không giữ | Giữ, đổi được bằng tham số | Giữ cố định, không đổi được |
+|---|---|---|---|
+| `M` | M0-M499 | M500-M1023 | M1024-M7679 |
+| `D` | D0-D199 | D200-D511 | D512-D7999 |
+
+iQ-F/iQ-R/Q/L: theo cấu hình latch trong tham số. Đừng đặt bit chạy máy vào vùng này.
+
+FX3U dự án có nhãn (label): trình biên dịch mặc định tự dùng `M3840-M7679` và `D512-D999`. Đừng gán tay vào đây. Dải này có thể đã đổi trong dự án: xem **Tool > Device/Label Automatic-Assign Setting**.
+
+**Nguy hiểm: nhãn tự gán có thể còn giá trị cũ khi có điện lại.** Dải mặc định trên nằm trọn trong vùng giữ cố định. FXCPU không hỗ trợ `VAR_RETAIN`, nên bảng nhãn không cho thấy điều này. Biến trong FB như `RunOut`, `InitDone` hay số bước có thể còn giá trị trước khi mất điện, và `InitDone` không còn nhận ra vòng quét đầu.
+
+- Đưa `M8002` vào FB và dùng nó để ép output tắt ngay vòng quét đầu. `FB_Motor` có sẵn ngõ vào `FirstScan`: gọi với `FirstScan := M8002`. Quên nối thì động cơ có thể tự chạy lại.
+- Gọi FB ở mọi vòng quét, kể cả vòng đầu. Không đặt trong `IF`, `CJ` hay chương trình con gọi có điều kiện.
+- `FB_ClampSeq` chưa có ngõ vào này: `StepNo` có thể còn giữ bước cũ. Trước khi dùng trên FX3U, thêm vào đầu thân FB lệnh ghi `StepNo := 0` khi `M8002` ON.
+- Thử trên máy hoặc bàn thử: đang chạy thì ngắt điện PLC, cấp lại. Output phải tắt cho tới khi nhấn chạy lại. Lặp lại với STOP rồi RUN.
 
 ## Ladder và danh sách lệnh
 Khởi động/dừng, nút dừng NC tại `X1` (TRUE = chưa bấm), quá tải NC tại `X2`:

@@ -13,6 +13,16 @@ Nội dung skill này được viết lại, không chép nguyên văn code hay 
 | [cuiziyang-070509/plc-programming-skill](https://github.com/cuiziyang-070509/plc-programming-skill) | Không thấy | Cách chia quy trình theo bước |
 | [alivirgo/Major-AI-Skills](https://github.com/alivirgo/Major-AI-Skills) 2.3.0 | MIT | Rockwell, CODESYS |
 
+## Tài liệu chính thức của hãng
+
+| Tài liệu Mitsubishi | Đã đối chiếu |
+|---|---|
+| [FXCPU Structured Programming Manual (Device & Common), JY997D26001](https://dl.mitsubishielectric.com/dl/fa/document/manual/plc_fx/jy997d26001/jy997d26001l.pdf) | Vùng giữ `M`, `D` của FX3U |
+| [Thông số FX3U-80MT/ES](https://www.mitsubishielectric.com/fa/products/faspec/detail.page?kisyu=%2Fplc_fx&formNm=FX3U-_M-E-_FX3U-80MT%2FES_95&lang=2&category=ex&id=spec) | Vùng giữ `M`, `D` của FX3U |
+| [GX Works2 Operating Manual (Structured Project), SH-080781ENG](https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080781eng/sh080781engag.pdf) | Nhãn được tự gán thiết bị khi biên dịch, FXCPU không hỗ trợ `VAR_RETAIN` |
+
+Chưa đối chiếu được: dải tự gán mặc định `M3840-M7679`, `D512-D999` (mục 5.8 của SH-080781ENG).
+
 Phần còn lại là kiến thức chung về từng hãng, chưa đối chiếu từng mục với tài liệu chính thức.
 
 ## Đã sửa so với nguồn
